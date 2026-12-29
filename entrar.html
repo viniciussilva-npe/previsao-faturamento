@@ -7,12 +7,12 @@ main{width:min(440px,100%);background:#143655;border:1px solid #2B5478;border-ra
 button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:12px 18px;width:100%;cursor:pointer;background:#0B6BFF;color:#fff}button+button{margin-top:10px;background:transparent;border:1px solid #6C93B5;color:#F3F8FD}button:focus-visible{outline:3px solid #7DD3FC;outline-offset:2px}button:disabled{opacity:.6}
 </style></head><body><main id="m" aria-live="polite"><h1>Abrindo o login da Microsoft</h1><p>Só um instante.</p></main>
 <script>
-const APP='c4e602cc-7aa7-49c7-87b8-c25ca8eb5a1c',DIR='dff5d80f-6e71-4199-9a3f-bf5dc8891d18',VOLTA=location.origin+location.pathname,LOGIN='https://login.microsoftonline.com/'+DIR+'/oauth2/v2.0/',ESC='openid profile User.Read';
+const APP='c4e602cc-7aa7-49c7-87b8-c25ca8eb5a1c',FLUXO='0fdc3ec7acfa47e211892ce8174c36e32113277b76be09929562b4b889a4f3da',DIR='dff5d80f-6e71-4199-9a3f-bf5dc8891d18',VOLTA=location.origin+location.pathname,LOGIN='https://login.microsoftonline.com/'+DIR+'/oauth2/v2.0/',ESC='openid profile User.Read';
 const m=document.getElementById('m'),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function tela(t,p,bs){m.replaceChildren();const h=document.createElement('h1');h.textContent=t;m.append(h);for(const x of [].concat(p||[])){const e=document.createElement(x.n?'div':'p');e.textContent=x.n||x;if(x.n)e.className='n';m.append(e)}(bs||[]).forEach(([r,f])=>{const b=document.createElement('button');b.textContent=r;b.onclick=()=>f(b);m.append(b)})}
 const guarda=(k,v)=>sessionStorage.setItem('fat_'+k,v),pega=k=>sessionStorage.getItem('fat_'+k);
-async function ir(){const v=b64(crypto.getRandomValues(new Uint8Array(48))),e=b64(crypto.getRandomValues(new Uint8Array(16)));guarda('v',v);guarda('e',e);const d=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
- location.replace(LOGIN+'authorize?'+new URLSearchParams({client_id:APP,response_type:'code',redirect_uri:VOLTA,scope:ESC,state:e,code_challenge:d,code_challenge_method:'S256',response_mode:'query'}))}
+async function ir(outra){const v=b64(crypto.getRandomValues(new Uint8Array(48))),e=b64(crypto.getRandomValues(new Uint8Array(16)));guarda('v',v);guarda('e',e);const d=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+ location.replace(LOGIN+'authorize?'+new URLSearchParams({client_id:APP,response_type:'code',redirect_uri:VOLTA,scope:ESC,state:e,code_challenge:d,code_challenge_method:'S256',response_mode:'query',...(outra?{prompt:'select_account'}:{})}))}
 async function volta(q){
  if(q.get('state')!==pega('e'))return tela('Não deu para entrar','Este endereço de volta não é desta aba. Abra o login de novo pelo painel.');
  history.replaceState(null,'',VOLTA);
@@ -20,7 +20,7 @@ async function volta(q){
  if(!t.access_token)return tela('Não deu para entrar','A Microsoft não confirmou o login. Feche esta aba e tente de novo pelo painel.');
  tela('Confirmando o seu acesso','Leva alguns segundos.');
  try{const x=await (await fetch(pega('api'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({acao:'vincular',token:t.access_token})})).json();
-  if(!x.ok)return tela('Seu e-mail ainda não tem acesso',[x.erro||'Você não aparece como gestor de nenhuma OS com previsão aberta.','Fale com a controladoria.']);
+  if(!x.ok)return tela('Seu e-mail ainda não tem acesso',[x.erro||'Você não aparece como gestor de nenhuma OS com previsão aberta.','Se entrou com a conta errada, troque de conta. Se não, fale com a controladoria.'],[['Entrar com outra conta',()=>ir(1)]]);
   const cod=x.codigo.slice(0,4)+' '+x.codigo.slice(4);
   tela('Seu código de entrada',[{n:cod},'Volte para o painel e digite este código na tela da previsão. Ele vale por 10 minutos e só serve uma vez. Não passe para ninguém.'],[['Copiar código',async b=>{try{await navigator.clipboard.writeText(cod);b.textContent='Copiado. Volte para o painel'}catch(_){b.textContent='Selecione o código e copie'}}]])}
  catch(_){tela('Sem resposta do servidor','Não consegui gerar o código.',[['Tentar de novo',()=>ir()]])}}
@@ -28,6 +28,7 @@ async function volta(q){
  if(q.get('error'))return tela('Não deu para entrar',q.get('error')==='access_denied'?'O login foi cancelado.':'A Microsoft pediu uma liberação do administrador para este aplicativo. Avise a controladoria.');
  if(q.get('code'))return await volta(q);
  const api=h.get('api')&&atob(h.get('api').replace(/-/g,'+').replace(/_/g,'/'));
- if(!/^https:\/\/[a-z0-9.\-]+\.(powerplatform\.com|logic\.azure\.com)(:443)?\//.test(api||''))return tela('Abra pelo painel','Esta página só funciona quando é aberta pelo botão "Pegar meu código", na página da previsão.');
+ const dig=api?[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(api)))].map(x=>x.toString(16).padStart(2,'0')).join(''):'';
+ if(dig!==FLUXO||!/^https:\/\/[a-z0-9.\-]+\.(powerplatform\.com|logic\.azure\.com)(:443)?\//.test(api||''))return tela('Abra pelo painel','Esta página só funciona quando é aberta pelo botão "Pegar meu código", na página da previsão.');
  guarda('api',api);await ir()}catch(e){tela('Não deu para entrar','Feche esta aba e tente de novo pelo painel.')}})();
 </script></body></html>

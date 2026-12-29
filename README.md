@@ -14,3 +14,7 @@ Tela em que os gestores informam a previsão mensal por OS. Ela abre dentro do p
 - Não ligue runners próprios a este repositório. Em repositório público, um pull request de fora poderia rodar código na máquina do runner.
 
 **Para ver a tela sem login:** abra `index.html?demo`. Os dados são inventados e nada é gravado.
+
+## Se o fluxo for refeito
+
+O `entrar.html` só aceita o endereço do fluxo atual, comparado por um resumo SHA-256 (constante `FLUXO`). Se o fluxo do Power Automate ganhar outro endereço, atualize essa constante. O endereço em si nunca entra neste repositório.
