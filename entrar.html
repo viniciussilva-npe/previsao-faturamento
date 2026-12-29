@@ -24,7 +24,11 @@ async function volta(q){
   const cod=x.codigo.slice(0,4)+' '+x.codigo.slice(4);
   tela('Seu código de entrada',[{n:cod},'Volte para o painel e digite este código na tela da previsão. Ele vale por 10 minutos e só serve uma vez. Não passe para ninguém.'],[['Copiar código',async b=>{try{await navigator.clipboard.writeText(cod);b.textContent='Copiado. Volte para o painel'}catch(_){b.textContent='Selecione o código e copie'}}]])}
  catch(_){tela('Sem resposta do servidor','Não consegui gerar o código.',[['Tentar de novo',()=>ir()]])}}
-(async()=>{try{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
+// entrada automática: aberta numa moldura pela tela. O código só é entregue a quem prova que tem o endereço do fluxo
+const resumoDe=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t||'')))].map(x=>x.toString(16).padStart(2,'0')).join('');
+function moldura(q){const st=q.get('state')||'';m.replaceChildren();if(!st.startsWith('auto.'))return;if(!q.get('code'))return parent.postMessage({state:st,erro:(q.get('error')||'')+' '+(q.get('error_description')||'').slice(0,60)},'*');
+ addEventListener('message',async v=>{if(v.source!==parent||!v.data||v.data.state!==st||await resumoDe(v.data.api)!==FLUXO)return;v.source.postMessage({state:st,code:q.get('code')},'*')});parent.postMessage({state:st,pronto:1},'*')}
+(async()=>{if(window.top!==window.self)return moldura(new URLSearchParams(location.search));try{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
  if(q.get('error'))return tela('Não deu para entrar',q.get('error')==='access_denied'?'O login foi cancelado.':'A Microsoft pediu uma liberação do administrador para este aplicativo. Avise a controladoria.');
  if(q.get('code'))return await volta(q);
  const api=h.get('api')&&atob(h.get('api').replace(/-/g,'+').replace(/_/g,'/'));
