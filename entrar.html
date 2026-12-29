@@ -3,7 +3,7 @@
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B2239;color:#F3F8FD;font:16px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px}
 main{width:min(440px,100%);background:#143655;border:1px solid #2B5478;border-radius:14px;padding:32px}h1{font-size:22px;line-height:1.25;margin:0 0 8px}p{margin:0 0 16px;color:#D5E4F2}
-.n{font-size:52px;font-weight:700;letter-spacing:.06em;text-align:center;margin:8px 0 20px;font-variant-numeric:tabular-nums}
+.n{font-size:46px;font-weight:700;letter-spacing:.04em;text-align:center;user-select:all;margin:8px 0 20px;font-variant-numeric:tabular-nums}
 button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:12px 18px;width:100%;cursor:pointer;background:#0B6BFF;color:#fff}button+button{margin-top:10px;background:transparent;border:1px solid #6C93B5;color:#F3F8FD}button:focus-visible{outline:3px solid #7DD3FC;outline-offset:2px}button:disabled{opacity:.6}
 </style></head><body><main id="m" aria-live="polite"><h1>Abrindo o login da Microsoft</h1><p>Só um instante.</p></main>
 <script>
@@ -18,16 +18,16 @@ async function volta(q){
  history.replaceState(null,'',VOLTA);
  const r=await fetch(LOGIN+'token',{method:'POST',body:new URLSearchParams({client_id:APP,grant_type:'authorization_code',code:q.get('code'),redirect_uri:VOLTA,code_verifier:pega('v'),scope:ESC})}),t=await r.json();
  if(!t.access_token)return tela('Não deu para entrar','A Microsoft não confirmou o login. Feche esta aba e tente de novo pelo painel.');
- const c=JSON.parse(decodeURIComponent(escape(atob(t.id_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
- tela('Olá, '+(c.name||'').split(' ')[0],['Confira se este é o número que aparece na tela da previsão:',{n:pega('n')},'Se você não abriu a tela da previsão agora, toque em "Não fui eu".'],[['Sim, entrar',async b=>{b.disabled=true;b.textContent='Entrando';
-  try{const x=await (await fetch(pega('api'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({acao:'vincular',sid:pega('s'),token:t.access_token})})).json();
-   if(x.ok){sessionStorage.clear();tela('Pronto, você entrou','Pode fechar esta aba e voltar para a previsão. Ela abre sozinha em alguns segundos.',[['Fechar esta aba',()=>window.close()]])}
-   else tela('Seu e-mail ainda não tem acesso',[x.erro||'Você não aparece como gestor de nenhuma OS com previsão aberta.','Fale com a controladoria.'])}
-  catch(_){tela('Sem resposta do servidor','Não consegui concluir a entrada.',[['Tentar de novo',()=>ir()]])}}],['Não fui eu',()=>{sessionStorage.clear();tela('Entrada cancelada','Nada foi liberado. Pode fechar esta aba.')}]])}
+ tela('Confirmando o seu acesso','Leva alguns segundos.');
+ try{const x=await (await fetch(pega('api'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({acao:'vincular',token:t.access_token})})).json();
+  if(!x.ok)return tela('Seu e-mail ainda não tem acesso',[x.erro||'Você não aparece como gestor de nenhuma OS com previsão aberta.','Fale com a controladoria.']);
+  const cod=x.codigo.slice(0,4)+' '+x.codigo.slice(4);
+  tela('Seu código de entrada',[{n:cod},'Volte para o painel e digite este código na tela da previsão. Ele vale por 10 minutos e só serve uma vez. Não passe para ninguém.'],[['Copiar código',async b=>{try{await navigator.clipboard.writeText(cod);b.textContent='Copiado. Volte para o painel'}catch(_){b.textContent='Selecione o código e copie'}}]])}
+ catch(_){tela('Sem resposta do servidor','Não consegui gerar o código.',[['Tentar de novo',()=>ir()]])}}
 (async()=>{try{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
  if(q.get('error'))return tela('Não deu para entrar',q.get('error')==='access_denied'?'O login foi cancelado.':'A Microsoft pediu uma liberação do administrador para este aplicativo. Avise a controladoria.');
  if(q.get('code'))return await volta(q);
  const api=h.get('api')&&atob(h.get('api').replace(/-/g,'+').replace(/_/g,'/'));
- if(!/^[a-f0-9]{64}$/.test(h.get('s')||'')||!/^https:\/\/[a-z0-9.\-]+\.(powerplatform\.com|logic\.azure\.com)(:443)?\//.test(api||''))return tela('Abra pelo painel','Esta página só funciona quando é aberta pelo botão "Entrar com a Microsoft", na tela da previsão.');
- guarda('s',h.get('s'));guarda('n',(h.get('n')||'').replace(/\D/g,'').slice(0,2));guarda('api',api);await ir()}catch(e){tela('Não deu para entrar','Feche esta aba e tente de novo pelo painel.')}})();
+ if(!/^https:\/\/[a-z0-9.\-]+\.(powerplatform\.com|logic\.azure\.com)(:443)?\//.test(api||''))return tela('Abra pelo painel','Esta página só funciona quando é aberta pelo botão "Pegar meu código", na página da previsão.');
+ guarda('api',api);await ir()}catch(e){tela('Não deu para entrar','Feche esta aba e tente de novo pelo painel.')}})();
 </script></body></html>

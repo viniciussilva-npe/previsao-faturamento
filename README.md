@@ -5,7 +5,7 @@ Tela em que os gestores informam a previsão mensal por OS. Ela abre dentro do p
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | A tela de previsão |
-| `entrar.html` | O login com a conta Microsoft |
+| `entrar.html` | O login com a conta Microsoft, que gera o código de entrada |
 
 **Como funciona:** a tela chama um fluxo do Power Automate, que confere a sessão, lê e grava nas listas do SharePoint. O acesso segue o e-mail do gestor na CTT.
 
