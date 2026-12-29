@@ -31,6 +31,7 @@ dialog{background:var(--c);color:var(--t);border:1px solid var(--l);border-radiu
 .dentro textarea{overflow:hidden;resize:none;field-sizing:content;max-height:none}
 .ace .li{grid-template-columns:minmax(230px,1.8fr) minmax(200px,1.5fr) 110px 110px 130px 110px;align-items:center}.op{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}.op small{display:block;color:var(--s);font-size:.85em}.ops{margin:12px 0 6px}.rt{display:grid;gap:6px;color:var(--s)}.gs{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;max-height:230px;overflow:auto;margin-top:8px;border:1px solid var(--l);border-radius:8px;padding:6px 12px}
 @media(max-width:1020px){.ace .li{grid-template-columns:1fr 1fr}.ace .os{grid-column:1/-1}}@media(max-width:560px){.gs{grid-template-columns:1fr}}
+.dentro dialog{overflow:visible;max-height:none}.dentro .gs{overflow:visible;max-height:none;grid-template-columns:repeat(3,1fr)}
 </style></head><body>
 <section id="entrada"><div class="cx" id="cx" aria-live="polite"></div></section>
 <div id="app" hidden>
@@ -158,7 +159,7 @@ function editaAcesso(x){const novo=!x,eu=x&&x.e===AC.eu;x=x||{e:'',gestores:''};
   if(!tirar&&!ma.c.checked&&se.value==='e'&&!gs.length){er.textContent='Marque pelo menos um gestor.';return}if(!tirar&&!ma.c.checked&&!co.c.checked&&!pr.c.checked&&!g){er.textContent='Escolha pelo menos uma permissão.';return}
   er.textContent='';b.disabled=true;const t=b.textContent;b.textContent=tirar?'Tirando':'Salvando';try{const r=await api('acesso',{email:e,master:ma.c.checked,cobranca:co.c.checked,prazos:pr.c.checked,gestores:g,...(tirar?{tirar:true}:{})});if(!r.ok)throw Error(r.erro||'');$('dlg').close();aviso(tirar?'Acesso de '+e+' tirado.':'Acesso de '+e+' salvo. Vale na próxima ação dela.');await acessos()}catch(q){b.disabled=false;b.textContent=t;er.textContent=q.message||'Não consegui gravar. Tente de novo.'}};
  let certeza=false;ok.onclick=()=>manda(ok);if(ti)ti.onclick=()=>{if(!certeza){certeza=true;ti.textContent='Confirmar: tirar acesso';ti.className='b per';return}manda(ti,true)};
- $('dl').replaceChildren(el('h2',{},novo?'Adicionar pessoa':'Acesso de '+x.e),novo?i:null,el('div',{class:'ops'},ma.l,co.l,pr.l),el('label',{class:'rt'},'Previsão: de quem ela pode preencher',se),cG,er,el('div',{class:'ac'},ti,no,ok));$('dl').querySelectorAll('.ac')[0].childNodes.forEach(n=>n.nodeType===3&&n.remove());$('av').hidden=true;$('dlg').showModal();if(novo)i.focus()}
+ $('dl').replaceChildren(el('h2',{},novo?'Adicionar pessoa':'Acesso de '+x.e),...(novo?[i]:[]),el('div',{class:'ops'},ma.l,co.l,pr.l),el('label',{class:'rt'},'Previsão: de quem ela pode preencher',se),cG,er,el('div',{class:'ac'},ti,no,ok));$('av').hidden=true;$('dlg').showModal();if(novo)i.focus()}
 // ---- rolagem própria dentro do Power BI ----
 const DENTRO=window.top!==window.self;if(DENTRO)document.body.classList.add('dentro');
 function trilho(){const L=$('lista'),t=$('tri'),i=t.firstChild;if(!DENTRO)return;t.hidden=L.scrollHeight<=L.clientHeight+1;if(t.hidden)return;const h=t.clientHeight,a=Math.max(36,h*L.clientHeight/L.scrollHeight);i.style.height=a+'px';i.style.top=(h-a)*L.scrollTop/(L.scrollHeight-L.clientHeight)+'px'}
